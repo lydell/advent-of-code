@@ -1,0 +1,46 @@
+app [main!] { pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+
+import pf.OsStr
+import pf.Stderr
+import pf.Stdin
+import pf.Stdout
+
+main! : List(OsStr) => Try({}, _)
+main! = |_| {
+	numbers = Stdin.lines()
+		|> Stream.fold!(
+			[],
+			|acc, item|
+				match item {
+					Ok(line) =>
+						match U16.from_str(line) {
+							Ok(int) => List.append(acc, int)
+							Err(_) => acc
+						}
+					_ => acc
+				},
+		)
+
+	grouped =
+		numbers
+			|> List.fold(
+				Dict.empty(),
+				|acc, number|
+					match Dict.get(acc, number) {
+						Ok(previous) => Dict.insert(acc, number, previous + 1)
+						Err(KeyNotFound) => Dict.insert(acc, number, 1)
+					},
+			)
+
+	sorted =
+		grouped
+			|> Dict.to_list
+			|> List.sort_by(|(_, count)| -count)
+
+	answer =
+		sorted
+			|> List.take_first(3)
+			|> List.fold(1.U32, |acc, (number, _)| acc * number.to_u32())
+
+	Stdout.line!(answer.to_str())
+}
