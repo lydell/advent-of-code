@@ -15,9 +15,12 @@ main! = |_| {
 					Ok(line) =>
 						match U16.from_str(line) {
 							Ok(int) => List.append(acc, int)
-							Err(_) => acc
+							Err(BadNumStr) => crash "Bad line: ${line}"
 						}
-					_ => acc
+					Err(error) => {
+						dbg error
+						crash "Could not read stdin"
+					}
 				},
 		)
 
