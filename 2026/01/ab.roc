@@ -35,12 +35,17 @@ main! = |_| {
 	sorted =
 		grouped
 			|> Dict.to_list
-			|> List.sort_by(|(_, count)| -count)
+			|> List.sort_by(|(_, count)| count)
 
-	answer =
+	a =
+		sorted
+			|> List.take_last(3)
+			|> List.fold(1.U32, |acc, (number, _)| acc * number.to_u32())
+
+	b =
 		sorted
 			|> List.take_first(3)
 			|> List.fold(1.U32, |acc, (number, _)| acc * number.to_u32())
 
-	Stdout.line!(answer.to_str())
+	Stdout.line!("${a.to_str()}\n${b.to_str()}")
 }
