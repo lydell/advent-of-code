@@ -26,10 +26,11 @@ main! = |_| {
 			|> List.fold(
 				Dict.empty(),
 				|acc, number|
-					match Dict.get(acc, number) {
-						Ok(previous) => Dict.insert(acc, number, previous + 1)
-						Err(KeyNotFound) => Dict.insert(acc, number, 1)
-					},
+					Dict.update(
+						acc,
+						number,
+						|maybe| Ok(maybe.ok_or(0) + 1),
+					),
 			)
 
 	sorted =
