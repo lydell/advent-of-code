@@ -25,31 +25,30 @@ main! = |_| {
 		)
 
 	grouped =
-		numbers
-			|> List.fold(
-				Dict.empty(),
-				|acc, number|
-					Dict.update(
-						acc,
-						number,
-						|maybe| Ok(maybe.ok_or(0) + 1),
-					),
-			)
+		numbers.fold(
+			Dict.empty(),
+			|acc, number|
+				Dict.update(
+					acc,
+					number,
+					|maybe| Ok(maybe.ok_or(0) + 1),
+				),
+		)
 
 	sorted =
 		grouped
-			|> Dict.to_list
-			|> List.sort_by(|(_, count)| count)
+			.to_list()
+			.sort_by(|(_, count)| count)
 
 	a =
 		sorted
-			|> List.take_last(3)
-			|> List.fold(1.U32, |acc, (number, _)| acc * number.to_u32())
+			.take_last(3)
+			.fold(1.U32, |acc, (number, _)| acc * number.to_u32())
 
 	b =
 		sorted
-			|> List.take_first(3)
-			|> List.fold(1.U32, |acc, (number, _)| acc * number.to_u32())
+			.take_first(3)
+			.fold(1.U32, |acc, (number, _)| acc * number.to_u32())
 
 	Stdout.line!("${a.to_str()}\n${b.to_str()}")
 }
